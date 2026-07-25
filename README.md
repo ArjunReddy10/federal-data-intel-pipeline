@@ -1,196 +1,113 @@
-
 # Federal Data Intelligence Pipeline
 
-A secure, end-to-end **data engineering and intelligence automation system** designed to ingest, clean, transform, analyze, and report on federal-style operational datasets.  
-Built using **Python, FastAPI, PostgreSQL, Docker, CI/CD, and optional AI-based reporting**.
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![CI](https://github.com/ArjunReddy10/federal-data-intel-pipeline/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/ArjunReddy10/federal-data-intel-pipeline/actions/workflows/ci-cd.yml)
 
-This project demonstrates enterprise-grade skills required for roles such as **Federal Data Engineer Intern** at IBM.
+A production-oriented data engineering service that ingests API or CSV data, validates and normalizes records, stores them in PostgreSQL, and exposes analytics through a secured FastAPI interface.
 
----
+## Why this project matters
 
-##  Features
+This repository demonstrates an end-to-end backend workflow rather than an isolated notebook: ingestion, transformation, persistence, analytics, authentication, testing, containerization, and continuous integration are implemented as one system.
 
-### 1. Data Ingestion
-- Load data from **public APIs** (JSON)
-- Upload and ingest **CSV datasets**
-- Automatic normalization into tabular form
+## Capabilities
 
-### 2. Data Validation & Cleaning
-- Schema validation via **Pydantic**
-- Handles missing values, outliers, formatting errors
+- Ingest JSON records from external APIs.
+- Upload and process CSV datasets.
+- Clean, validate, and normalize operational data with Pandas and Pydantic.
+- Persist relational data through SQLAlchemy and PostgreSQL.
+- Expose summary metrics, recent trends, and daily reports through FastAPI.
+- Protect endpoints with API-key authentication.
+- Generate optional AI-assisted narrative reports when an OpenAI API key is configured.
+- Run the application and database consistently with Docker Compose.
+- Execute automated tests on pushes and pull requests through GitHub Actions.
 
-### 3. Data Transformation
-- Converts raw data into relational models:
-  - `agencies`
-  - `events`
-  - `metrics`
-- Supports aggregation, trend extraction, anomaly detection
+## Architecture
 
-### 4. Data Storage
-- Stores validated records in a **PostgreSQL** database  
-- Uses **SQLAlchemy ORM** for modeling and persistence
+```mermaid
+flowchart LR
+    A[API or CSV input] --> B[Ingestion]
+    B --> C[Validation and transformation]
+    C --> D[(PostgreSQL)]
+    D --> E[Analytics service]
+    E --> F[FastAPI endpoints]
+    E --> G[Optional AI report]
+```
 
-### 5. FastAPI Service Layer
-API Endpoints:
+## API surface
 
-| Endpoint | Method | Description |
-|---------|--------|-------------|
-| `/ingest/from-api` | POST | Pull data from external API and ingest |
-| `/ingest/from-file` | POST | Upload CSV and process |
-| `/analytics/summary` | GET | Summary metrics |
-| `/analytics/trends` | GET | Event trends for N days |
-| `/reports/daily` | GET | AI-powered executive report |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/ingest/from-api` | Fetch and ingest JSON data from a remote API |
+| `POST` | `/ingest/from-file` | Upload and ingest a CSV dataset |
+| `GET` | `/analytics/summary` | Return aggregate metrics |
+| `GET` | `/analytics/trends?days=7` | Return recent event-volume trends |
+| `GET` | `/reports/daily` | Generate an executive-style daily report |
 
-### 6. AI-Powered Reporting (Optional)
-If `OPENAI_API_KEY` is provided, the system will:
-- Summarize metrics
-- Detect trends
-- Generate narrative intelligence
+## Quick start
 
-### 7. Dockerized Deployment
-Includes:
-- `app` container (FastAPI)
-- `db` container (PostgreSQL)
-
-### 8. CI/CD with GitHub Actions
-Automated:
-- Dependency installation
-- Tests
-- Ready for Docker build/deploy
-
----
-
-## Project Architecture
-
-federal-data-intel-pipeline/
-├── app/
-│   ├── main.py               # FastAPI entrypoint
-│   ├── config.py             # Settings via BaseSettings
-│   ├── database.py           # SQLAlchemy DB connection
-│   ├── models.py             # ORM models
-│   ├── schemas.py            # Pydantic schemas
-│   ├── deps.py               # API key + DB dependencies
-│   ├── etl/
-│   │   ├── ingest.py         # Load CSV/API data
-│   │   ├── transform.py      # Clean + validate + normalize
-│   │   ├── load.py           # Insert into DB
-│   │   ├── analytics.py      # Metrics + trends
-│   │   └── reports.py        # AI executive report
-│   ├── auth/api_key.py       # API key authentication
-│   └── utils/logging_utils.py
-├── tests/
-│   └── test_etl.py           # Unit tests
-├── Dockerfile
-├── docker-compose.yml
-├── requirements.txt
-└── .github/workflows/ci-cd.yml
-
----
-
-##  Installation & Setup
-
-### 1. Clone the repository
+### Docker Compose
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/ArjunReddy10/federal-data-intel-pipeline.git
 cd federal-data-intel-pipeline
+docker compose up --build
+```
 
-2. Optional .env file
+Open the interactive API documentation at [http://localhost:8000/docs](http://localhost:8000/docs). Use the configured `x-api-key` value when authorizing requests.
 
-OPENAI_API_KEY=your_key_here
-API_KEY=supersecretapikey
+To enable AI-assisted reports, provide an environment variable before starting the stack:
 
+```bash
+export OPENAI_API_KEY=your_key_here
+docker compose up --build
+```
 
-⸻
+> The default database credentials and API key in `docker-compose.yml` are intended only for local development. Override them in any shared or deployed environment.
 
-Running with Docker (Recommended)
+## Run tests
 
-docker-compose up --build
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest
+```
 
-Open API docs at:
+## Project structure
 
-http://localhost:8000/docs
+```text
+app/
+├── auth/          # API-key authentication
+├── etl/           # Ingestion, transformation, loading, analytics, reports
+├── utils/         # Logging utilities
+├── main.py        # FastAPI routes
+├── models.py      # SQLAlchemy models
+└── schemas.py     # Pydantic schemas
+tests/             # Automated ETL tests
+.github/workflows/ # Continuous integration
+Dockerfile
+docker-compose.yml
+```
 
-Click Authorize and enter:
+## Engineering highlights
 
-x-api-key: supersecretapikey
+- Clear separation between transport, ETL, persistence, and reporting layers.
+- Dependency-injected secured database sessions.
+- Reproducible local infrastructure with application and database containers.
+- Automated test execution using Python 3.11 in GitHub Actions.
 
+## Next improvements
 
-⸻
+- Add database migrations with Alembic.
+- Expand unit and integration test coverage.
+- Add pagination, structured error responses, and request tracing.
+- Deploy to a managed cloud platform with secret management and observability.
 
-Example API Usage
+## Author
 
-Ingest from an external API
+**Arjun Banda** — M.S. Computer Science student and Research Assistant at Virginia Commonwealth University
 
-curl -X POST "http://localhost:8000/ingest/from-api?url=https://example.com/api" \
-  -H "x-api-key: supersecretapikey"
-
-Upload CSV for ingestion
-
-curl -X POST "http://localhost:8000/ingest/from-file" \
-  -H "x-api-key: supersecretapikey" \
-  -F "file=@data.csv"
-
-Get Summary Metrics
-
-curl -X GET "http://localhost:8000/analytics/summary" \
-  -H "x-api-key: supersecretapikey"
-
-AI-Powered Report
-
-curl -X GET "http://localhost:8000/reports/daily" \
-  -H "x-api-key: supersecretapikey"
-
-
-⸻
-
-  Tech Stack
-	•	FastAPI
-	•	PostgreSQL
-	•	SQLAlchemy
-	•	Pandas
-	•	OpenAI API (optional)
-	•	Docker & Docker Compose
-	•	GitHub Actions
-
-⸻
-
-Key Skills Demonstrated (For Recruiters)
-
-This project demonstrates:
-	•	End-to-end ETL engineering
-	•	API development & microservices
-	•	Secure API key authentication
-	•	Data modeling & SQL
-	•	Cloud-ready deployment (Docker)
-	•	AI-enhanced analytics
-	•	CI/CD engineering
-	•	Clean architecture & documentation
-
-These skills strongly align with IBM Federal / Data Engineering requirements.
-
-⸻
-
-Running Tests
-
-pytest -q
-
-
-⸻
-
- Future Enhancements
-	•	Anomaly detection (ML)
-	•	JWT authentication
-	•	Streamlit dashboard
-	•	Airflow / Prefect orchestration
-	•	Full cloud deploy (AWS / IBM Cloud)
-
-⸻
-
-Author
-
-Arjun Reddy Banda
-MS in Computer Science, VCU
-Graduating Dec 2025
-Portfolio: https://arjunreddy10.github.io/Arjun–portfolio/
-
+[Portfolio](https://arjunreddy10.github.io/arjun-portfolio/) · [LinkedIn](https://www.linkedin.com/in/arjun-banda) · [GitHub](https://github.com/ArjunReddy10)
